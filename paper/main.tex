@@ -57,7 +57,7 @@ Let $P$ be a set of at least three points, no three on a line, without a convex 
 \end{proof}
 
 \subsection*{What the results rest on}
-Theorem~\ref{main} rests on the arguments below, on the main theorem of \cite{G}, whose proof uses $153$ unsatisfiable formulas, and on three further formulas (Section~\ref{computation}). Corollary~\ref{sixtyseven} also needs Theorem~\ref{fortyfour}. That theorem is in a preprint that appeared one day before this paper was written. It has a public Lean proof, which we have not run again. The proof in the present paper was found and checked by AI systems. No person has checked it.
+Theorem~\ref{main} rests on the arguments below, on the main theorem of \cite{G}, whose proof uses $153$ unsatisfiable formulas, and on three further formulas (Section~\ref{computation}). Corollary~\ref{sixtyseven} also needs Theorem~\ref{fortyfour}. That theorem is in a preprint that appeared one day before this paper was written. It has a public Lean proof. We have not run that version again. Corollary~\ref{sixtyseven} has been deduced in Lean from the formulas (Section~\ref{computation}). The proof in the present paper was found and checked by AI systems. No person has checked it.
 
 \subsection*{Plan}
 We assume that all projections of $P$ need $22$ points. Then all inequalities in \cite{G} are equalities, and this fixes much of the structure at both ends of each projection. The hull of $P$ must be a triangle. Two projections from different corners start with the same points at the third corner, with opposite signs. We compare them where they first differ, move one point in the order, and obtain a system of signs in which $21$ points suffice but which also forces a cover of the original cups by $21$ points.
@@ -436,6 +436,9 @@ The weak point of such a proof is the claim that every clause is true, and here 
 \end{enumerate}
 These checks were made by AI systems, and all of them share the solver and the replay program. Nothing in this paper has been formalized. The two programs and a script that repeats the check are at \url{https://github.com/macklpgr/convex-heptagon-67}.
 
+\subsection*{Lean}
+The Lean text \cite{L} proves Corollary~\ref{sixtyseven} under the assumption that $218$ formulas are unsatisfiable: the $153$ of \cite{G}, the three above, and the $62$ behind Theorem~\ref{fortyfour}. The Lean text contains the formulas but does not check that they are unsatisfiable. For that we rely on the solver and the replayed certificates, and on a separate program that compared the solver's files with the formulas in Lean. The bound~$44$ is deduced from its $62$ formulas with the public Lean code of Uyar and Rey Gonz\'alez, moved to a newer version of Lean. Only the three standard axioms of Lean are used. Some steps differ from the text of this paper. AI systems directed by Wilhelm Klopp wrote the Lean text, and no person has checked it in detail.
+
 \section*{Contributions and use of AI}
 The mathematics and the text were produced by AI systems run by the authors. AI systems found the proof and checked it. No person has checked it, and the paper has not been peer reviewed.
 \begin{itemize}
@@ -453,6 +456,7 @@ The authors are grateful to Ali Uyar and Carlos Rey Gonz\'alez, whose public wor
 \bibitem{ES35} P. Erd\H{o}s and G. Szekeres, \emph{A combinatorial problem in geometry}, Compositio Math. \textbf{2} (1935), 463--470.
 \bibitem{ES60} P. Erd\H{o}s and G. Szekeres, \emph{On some extremum problems in elementary geometry}, Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{3--4} (1961), 53--62.
 \bibitem[G+]{G} M. Grenfell, W. Klopp, D. Askey, J. McStay, J. Klopp, J. R. Brisbourne, L. K\"obis and L. Koebis, \emph{Twenty-two points meet every six-cup, and an upper bound for the convex heptagon problem}, hexagon:2612.07752, 25 December 2026, \url{https://hexagonmath.org/2612.07752}.
+\bibitem{L} W. Klopp, \emph{Lean proofs for 68, 67 and 66 points}, Lean~4 source code, 25 December 2026, \url{https://github.com/macklpgr/convex-heptagon-lean}.
 \bibitem{RG} C. Rey Gonz\'alez, \emph{Sixty-Nine Points Force a Convex Heptagon}, preprint, 24 December 2026, \href{https://doi.org/10.5281/zenodo.25603488}{doi:10.5281/zenodo.25603488}.
 \end{thebibliography}
 \end{document}
