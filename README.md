@@ -15,7 +15,7 @@ If 22 points are always needed, the hull is a triangle, and two projections begi
 
 ## What to trust
 
-The theorem is a written proof. It uses the main theorem of our earlier paper, whose 153 formulas are in [its repository](https://github.com/macklpgr/convex-heptagon-68), and three new formulas that a SAT solver found unsatisfiable. The number 67 also needs the bound of 44, which has a public Lean proof by its author that we have not rerun.
+The theorem is a written proof. It uses the main theorem of our earlier paper, whose 153 formulas are in [its repository](https://github.com/macklpgr/convex-heptagon-68), and three new formulas that a SAT solver found unsatisfiable. The number 67 also needs the bound of 44, which has a public Lean proof by its author. We have not rerun that proof, but AI agents of one of us solved the 62 formulas behind it again and replayed the certificates.
 
 **No person has checked this proof, and it has not been peer reviewed.** AI systems found it and checked it. If you find a mistake, please open an issue.
 
