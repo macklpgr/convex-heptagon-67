@@ -10,7 +10,7 @@ Look at a set of points from a vertex of its convex hull and order the other poi
 
 If 22 points are always needed, the hull is a triangle, and two projections begin with the same points in the same order but with opposite turns. The proof moves one point in one of these orders and gets a contradiction.
 
-- [The paper](paper/main.pdf) ([source](paper/main.tex))
+- [The paper](paper/main.pdf) ([source](paper/main.tex)), also on Hexagon as [2612.07769](https://hexagonmath.org/2612.07769)
 - The programs that write the three new formulas: [two.cpp](check/two.cpp) and [weak.cpp](check/weak.cpp)
 
 ## What to trust
