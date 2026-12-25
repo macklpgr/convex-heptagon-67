@@ -1,0 +1,458 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools,booktabs}
+\usepackage[a4paper,margin=1.15in]{geometry}
+\usepackage[hidelinks,pdftitle={Three projections of a set without convex heptagons},pdfauthor={Mack Grenfell, Wilhelm Klopp, Dave Askey, Josh McStay, Johann Klopp, James Robert Brisbourne, Lorenz Köbis, Lukas Koebis}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ES}{\operatorname{ES}}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Ee}{\mathcal E}
+\newcommand{\Qa}{Q_\alpha}
+\newcommand{\Qc}{\overline{Q}_\gamma}
+
+\title[Three projections of a set without convex heptagons]{Three projections of a set without convex heptagons,\\ and $\ES(7)$ at most $67$}
+\author{Mack Grenfell}
+\author{Wilhelm Klopp}
+\author{Dave Askey}
+\author{Josh McStay}
+\author{Johann Klopp}
+\author{James Robert Brisbourne}
+\author{Lorenz K\"obis}
+\author{Lukas Koebis}
+\date{25 December 2026}
+\renewcommand{\shortauthors}{Grenfell, Klopp, Askey, McStay, Klopp, Brisbourne, K\"obis and Koebis}
+\subjclass[2020]{52C10, 05D10, 68V05}
+\keywords{Erd\H{o}s--Szekeres problem, convex heptagon, cups and caps, transversal, SAT solver}
+
+\begin{document}
+\begin{abstract}
+Let $P$ be a finite set of at least three points in the plane, no three on a line, without a convex heptagon. Projecting $P$ from a vertex of its convex hull gives a set $Q$ without six-caps. In an earlier paper we showed that at most $22$ points of $Q$ meet all six-cups of $Q$. Here we show that for some hull vertex $21$ points are enough. The proof compares the projections from the corners of the hull, which has to be a triangle if $21$ points never suffice. It uses the earlier theorem and three new propositional formulas that a SAT solver found unsatisfiable. Together with a theorem of Rey Gonz\'alez on sets without six-cups, six-caps and convex heptagons, this gives $\ES(7)\le67$: every $67$ points in the plane, no three on a line, contain the vertices of a convex heptagon. The bound $67$ depends on that theorem, which is in a preprint that is one day old and has not been peer reviewed.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $\ES(n)$ be the least $N$ such that every $N$ points in the plane, no three on a line, contain the vertices of a convex $n$-gon. Erd\H{o}s and Szekeres \cite{ES35,ES60} proved that $\ES(n)$ exists and is at least $2^{n-2}+1$, and conjectured equality. For $n=7$ the conjectured value is $33$. Rey Gonz\'alez \cite{RG} proved $\ES(7)\le69$, and in \cite{G} we combined another theorem of \cite{RG} with a new one to get $\ES(7)\le68$.
+
+Order points with distinct abscissae from left to right. A \emph{$k$-cup} is a set of $k$ points in convex position on the graph of a convex function, and a \emph{$k$-cap} is defined in the same way with a concave function. Let $P$ be a finite set of points, no three on a line, and let $\alpha$ be a vertex of its convex hull. Put $\alpha$ at the origin and the other points in the half-plane $y>0$, and send $(x,y)$ to $(x/y,-1/y)$. We call the image $\Qa$ of $P\setminus\{\alpha\}$ the \emph{projection of $P$ from $\alpha$}.
+
+\begin{theorem}\label{main}
+Let $P$ be a finite set of at least three points in the plane, no three on a line, without seven points in convex position. Then $P$ has a hull vertex $\alpha$ for which at most $21$ points of $\Qa$ meet all six-cups of $\Qa$.
+\end{theorem}
+
+\begin{theorem}[Rey Gonz\'alez {\cite[Theorem~1.3]{RG}}]\label{fortyfour}
+A set of points in the plane, no three on a line and with distinct abscissae, that contains no six-cup, no six-cap and no seven points in convex position has at most $44$ points.
+\end{theorem}
+
+\begin{corollary}\label{sixtyseven}
+$\ES(7)\le67$.
+\end{corollary}
+\begin{proof}
+Let $P$ be a set of at least three points, no three on a line, without a convex heptagon, and take $\alpha$ from Theorem~\ref{main}. Then $\Qa$ has no six-cap and no convex heptagon (Section~\ref{setup}). Delete at most $21$ points that meet all six-cups of $\Qa$. By Theorem~\ref{fortyfour} at most $44$ points are left, so $|P|\le1+21+44=66$.
+\end{proof}
+
+\subsection*{What the results rest on}
+Theorem~\ref{main} rests on the arguments below, on the main theorem of \cite{G}, whose proof uses $153$ unsatisfiable formulas, and on three further formulas (Section~\ref{computation}). Corollary~\ref{sixtyseven} also needs Theorem~\ref{fortyfour}. That theorem is in a preprint that appeared one day before this paper was written. It has a public Lean proof, which we have not run again. The proof in the present paper was found and checked by AI systems. No person has checked it.
+
+\subsection*{Plan}
+We assume that all projections of $P$ need $22$ points. Then all inequalities in \cite{G} are equalities, and this fixes much of the structure at both ends of each projection. The hull of $P$ must be a triangle. Two projections from different corners start with the same points at the third corner, with opposite signs. We compare them where they first differ, move one point in the order, and obtain a system of signs in which $21$ points suffice but which also forces a cover of the original cups by $21$ points.
+
+\section{Set-up}\label{setup}
+
+We recall what we need from \cite{G}. For a point set with distinct abscissae write $[x,y,z]$ for the sign of a triple $x<y<z$, positive (counterclockwise) for a cup and negative (clockwise) for a cap. A set is a cup or a cap if its consecutive triples have the corresponding sign. A \emph{chain} is a cup or a cap.
+
+\smallskip\noindent\textbf{Projections.} The map $(x,y)\mapsto(x/y,-1/y)$ preserves the orientation of every triple of $P\setminus\{\alpha\}$, and the new abscissae are distinct \cite{G}. We give the points of $\Qa$ the names of the points of $P$. Then $[x,y,z]$ in $\Qa$ is the orientation of the triple $(x,y,z)$ in $P$. The order of $\Qa$ is the clockwise order around $\alpha$, so $(\alpha,x,y)$ is clockwise for $x<y$. Hence $\Qa$ has no six-cap, since such a cap and $\alpha$ would be in convex position.
+
+\smallskip\noindent\textbf{Reflection.} Reversing the order of a set and keeping the sign of every triple is the reflection in a vertical line. It keeps cups and caps and exchanges starts and ends. Every statement below has a mirror statement.
+
+\smallskip
+From here on $Q$ is a finite set, no three points on a line and with distinct abscissae, without six-caps and convex heptagons.
+\begin{itemize}
+\item \emph{Four signs.} For $i<j<k<l$ the sequence $[i,j,k],[i,j,l],[i,k,l],[j,k,l]$ changes sign at most once.
+\item \emph{Bans.} There is no seven-cup. A cup and a cap with the same two endpoints have at most $8$ points in total, counting the endpoints twice.
+\item \emph{Chord.} If a six-cup runs from $a$ to $e$ and $a<i<e$, then $[a,i,e]$ is positive.
+\item \emph{Nonextension.} If $a,b$ are the first two points of a six-cup and $h<a$, then $[h,a,b]$ is negative. If $a,b$ are the last two and $b<h$, then $[a,b,h]$ is negative.
+\end{itemize}
+
+\noindent\textbf{Ranks.} For $x<y$ let $I(x,y)$ and $D(x,y)$ be the largest numbers of edges in a cup and in a cap with last edge $xy$. Let $O(x,y)$ and $W(x,y)$ be the same numbers for cups and caps with first edge $xy$. Then $I+O\le6$ and $D+W\le5$ on every edge.
+
+\smallskip\noindent\textbf{Labels.} Let $h(y)$ be the maximum of $D(x,y)$ over $x<y$, the \emph{height} of $y$, and let $A(y)$ be the maximum of $D(x,y)$ over those $x<y$ with $I(x,y)\ge2$. An empty maximum is $0$. If $y$ is the start (first point) of a six-cup, its \emph{start label} is $h(y)A(y)$, written as two digits, and $0\le A(y)\le h(y)\le3$. \emph{End labels} are defined by reflection. There are ten possible start labels and ten end labels.
+
+\smallskip\noindent\textbf{The family theorem.} A \emph{transversal} of a family $F$ of six-cups is a set of points that meets every member. Let $\tau(F)$ be the smallest size of a transversal, and let $\tau(Q)$ be this number for the family of all six-cups of $Q$. Let $N(F)$ be the number of start labels at the starts of members of $F$ plus the number of end labels at their ends. The main theorem of \cite{G} is proved in the following form \cite[Section~3]{G}: \emph{for every nonempty family $F$ of six-cups of $Q$,}
+\begin{equation}\label{family}
+\tau(F)\le N(F)+2 .
+\end{equation}
+The labels are computed once, in all of $Q$, and belong to the points. They do not change when we pass to a subfamily. So if we delete points and apply \eqref{family} to the family of six-cups of $Q$ that avoid them, then $N$ counts the original labels that still occur at starts and ends of these cups. In particular $\tau(Q)\le20+2=22$.
+
+\smallskip
+\emph{Suppose from now on that Theorem~\ref{main} is false for $P$.} Then $\tau(\Qa)=22$ for every hull vertex $\alpha$. Until the end of Section~\ref{keepers}, $Q$ is one of these projections or its reflection.
+
+\begin{lemma}\label{loss}
+All twenty labels occur. If we delete $t<22$ points of $Q$, then at most $t$ labels no longer occur on the remaining six-cups.
+\end{lemma}
+\begin{proof}
+The remaining family $F$ is not empty. Its smallest transversal and the deleted points meet all six-cups, so $22\le t+\tau(F)\le t+N(F)+2$ and $N(F)\ge20-t$.
+\end{proof}
+
+\section{Keepers}\label{keepers}
+
+A point $y$ is \emph{low} if $[i,j,y]$ is negative for all $i<j<y$. If $x<y$ and $y$ is low, then a longest cap ending at $x$ continues to $y$, so $h(y)>h(x)$. Hence \emph{different low points have different heights, and the heights increase from left to right.} A start $y$ is low if and only if its second digit is $0$, because $A(y)=0$ means that no $x<y$ has $I(x,y)\ge2$. So each of the labels $00,10,20,30$ belongs to exactly one start. We call these four points the \emph{zero starts}, and by reflection we have four \emph{zero ends}. Only the last point of $Q$ has height $0$ after reflection, so it is the zero end with label $00$.
+
+At a zero end every triple $[y,j,k]$ is negative, so it is not the start of a six-cup. Hence the zero starts and zero ends form a set $Z$ of eight points. Deleting $Z$ removes eight labels, and by Lemma~\ref{loss} no more. By \eqref{family} the remaining cups, which carry twelve labels, have a transversal of $14$ points. Together with $Z$ this is a transversal of $22$ points. So there are minimum transversals of $Q$ that contain $Z$. We call them \emph{standard}.
+
+Let $M$ be an inclusion-minimal transversal of all six-cups. We call its points \emph{hits} and the points of $K=Q\setminus M$ \emph{keepers}. No six-cup lies in $K$. Every hit $r$ has a \emph{private cup}, a six-cup that contains $r$ and five keepers.
+
+\begin{lemma}\label{firstkeeper}
+Let $k$ be the first keeper of an inclusion-minimal transversal $M\neq\emptyset$. Every private cup of a hit before $k$ starts at that hit, and $k$ is low.
+\end{lemma}
+\begin{proof}
+The first claim holds because the other five points are keepers. Let $i<r<k$. Then $r$ is a hit and has a private cup $r,t,u,\dots$ with $k\le t$. By nonextension $[i,r,t]$ is negative. If $t=k$ we are done. Let $k<t$. Then $[k,t,u]$ is negative, since otherwise $k,t,u,\dots$ would be a six-cup in $K$. As $[r,t,u]$ is positive, the four signs of $r<k<t<u$ give $[r,k,t]$ positive. In the four signs of $i<r<k<t$ the second is negative and the last is positive, so the first, $[i,r,k]$, is negative.
+\end{proof}
+
+\begin{lemma}\label{fixed}
+All standard transversals of $Q$ have the same first keeper $k$, the unique low point of height $4$. All points before $k$, among them the zero starts, lie in every standard transversal. If $x$ is the immediate predecessor of $k$, then $[x,k,z]$ is positive for every $z>k$.
+\end{lemma}
+\begin{proof}
+A first keeper $k$ is low. Its height is at most $4$, as there is no six-cap. The unique low points of heights $0,1,2,3$ are the zero starts, which are hits. So $h(k)=4$, which determines $k$, and the zero starts lie before $k$. Let $q$ be the zero start of height $3$, so $q\le x$. A cap with three edges that ends at $q$ continues to $k$, and this five-cap does not continue to $z$. Hence $[q,k,z]$ is positive. If $q<x$, then in the four signs of $q<x<k<z$ the first, $[q,x,k]$, is negative and the third is positive, so $[x,k,z]$ is positive.
+\end{proof}
+
+By reflection all standard transversals have the same last keeper $\ell$. All points after $\ell$, among them the zero ends, are hits, and their private cups end at them. Since there are at least five keepers, $k<\ell$. We use Lemma~\ref{fixed} in the following form.
+
+\smallskip\noindent\textbf{Exchange.} \emph{If a transversal of $Q$ with at most $22$ points contains $Z$, then it contains all points before $k$ and all points after $\ell$.}
+
+\section{Inner upper points and the hull}\label{hull}
+
+Let $X\subseteq Q$. We call $H\in X$ an \emph{inner upper point} of $X$ if it is neither the first nor the last point of $X$ and $[i,H,j]$ is negative for all $i<H<j$ in $X$. By the chord property no six-cup in $X$ starts before $H$ and ends after $H$. So every six-cup in $X$ lies strictly to the left of $H$, or contains $H$ as an endpoint, or lies strictly to the right of $H$. We use two lemmas, which are proved in Section~\ref{computation} with three formulas. In both, ranks and nonextension refer to all of $Q$.
+
+\begin{lemma}\label{two}
+Let $H$ be an inner upper point of $X\subseteq Q$. Let $a$ and $b$ be the smallest numbers of points that meet all six-cups in $X$ strictly to the left and strictly to the right of $H$. If $a,b>0$, then $a,b\le8$, and neither $a\ge7,\,b\ge3$ nor $a\ge3,\,b\ge7$ holds.
+\end{lemma}
+
+\begin{lemma}\label{one}
+Let $H\in Q$ be the start of a six-cup. Suppose that whenever $i<j<H$ and $[i,j,H]$ is negative, there is a five-cap in $Q$ with first two points $i,j$. Then at most $13$ points meet all six-cups strictly to the left of $H$.
+\end{lemma}
+
+\begin{lemma}\label{triangle}
+No projection $Q$ has an inner upper point (with $X=Q$). The convex hull of $P$ is a triangle.
+\end{lemma}
+\begin{proof}
+Let $H$ be an inner upper point of $Q$. If there are six-cups strictly on both sides, then $\tau(Q)\le8+1+8$ by Lemma~\ref{two}. If there are none, then $H$ alone is a transversal. Both contradict $\tau(Q)=22$. Suppose there are six-cups strictly to the right only. Delete $H$. All remaining starts $j$ lie after $H$, and $h(j)\ge2$ because $[i,H,j]$ is negative for some $i<H$. So the three labels $00,10,11$ no longer occur, against Lemma~\ref{loss} with $t=1$. The last case is the reflection.
+
+If the hull of $P$ has more than three vertices, project from a vertex $\alpha$. The neighbours of $\alpha$ on the hull are the first and the last point of $\Qa$. Let $H$ be another hull vertex. For $i<H<j$ in $\Qa$ the point $H$ lies inside the angle $i\alpha j$ but, being a hull vertex, not in the triangle $\alpha ij$. So $H$ lies beyond the line $ij$, and $(i,H,j)$ is clockwise. Thus $H$ is an inner upper point of $\Qa$, a contradiction.
+\end{proof}
+
+\section{Two projections with a common prefix}\label{prefix}
+
+Let $\alpha,\beta,\gamma$ be the corners of the hull in clockwise order. The order of a projection is clockwise around its centre, so it starts at the next corner in clockwise order and ends at the remaining one. Thus $\Qa$ runs from $\beta$ to $\gamma$, and $Q_\gamma$ runs from $\alpha$ to $\beta$. Let $\Qc$ be the reflection of $Q_\gamma$. It runs from $\beta$ to $\alpha$, in counterclockwise order around $\gamma$. We compare the two \emph{views} $\Qa$ and $\Qc$ at $\beta$. Write $[\cdot]_1$ and $[\cdot]_2$ for their signs.
+
+If $x<y<z$ in both views, then $[x,y,z]_1$ is the orientation of $(x,y,z)$ in $P$. In $Q_\gamma$ the order is $z<y<x$, so $[x,y,z]_2$ is the orientation of $(z,y,x)$. Hence
+\begin{equation}\label{opposite}
+[x,y,z]_1=-[x,y,z]_2\qquad\text{if $x<y<z$ in both views.}
+\end{equation}
+A reflection of the plane exchanges the two views, so every statement about them has a counterpart with the views exchanged. Let $k_1$ and $k_2$ be the first keepers of standard transversals in $\Qa$ and in $\Qc$.
+
+Let $J$ be the longest common initial segment of the two views: the same points in the same order. It contains $\beta$. It does not contain $\alpha$ or $\gamma$, since neither of them lies in both views.
+
+\begin{lemma}\label{common}
+$J$ lies before $k_1$ in $\Qa$ and before $k_2$ in $\Qc$.
+\end{lemma}
+\begin{proof}
+Otherwise let $y$ be the first point of $J$ that is $k_1$ or $k_2$. By symmetry let $y=k_1$. Let $x$ be the immediate predecessor of $y$, in both views. As $y$ is low in $\Qa$, all $[i,j,y]_1$ are negative, and by \eqref{opposite} all $[i,j,y]_2$ are positive. At least four points precede $y$, so $y$ is not low in $\Qc$ and $y\ne k_2$. By the choice of $y$, both $x$ and $y$ lie before $k_2$ in $\Qc$ and are hits there. Take a private cup of $x$ for a standard transversal of $\Qc$. By Lemma~\ref{firstkeeper} it starts at $x$. It ends at a keeper $e$, which lies after $y$. The last point $\alpha$ of $\Qc$ is a zero end and therefore a hit, so $e\ne\alpha$. Also $e\ne\gamma$. So $e$ is in both views, outside the common initial segment that ends at $y$, and $x<y<e$ in both views. The chord property gives $[x,y,e]_2$ positive. Lemma~\ref{fixed} in $\Qa$ gives $[x,y,e]_1$ positive. This contradicts \eqref{opposite}.
+\end{proof}
+
+There is such a common initial segment at each corner. Name the corners so that the one at $\beta$ is shortest, and let $m=|J|$. A projection starts with the common segment of one corner, and its reflection starts with that of another. By Lemma~\ref{common} and its reflection, every projection has at least $m$ hits before its first keeper and at least $m$ hits after its last keeper, for every standard transversal. So $2m\le22$ and
+\begin{equation}\label{eleven}
+m\le11 .
+\end{equation}
+
+Let $U$ be the first point after $J$ in $\Qa$, and $V$ the first point after $J$ in $\Qc$. They differ, as $J$ is longest. By Lemma~\ref{common}, $U\le k_1$ in $\Qa$ and $V\le k_2$ in $\Qc$. The last points $\gamma$ and $\alpha$ of the views are hits after the last keepers. So $U\ne\gamma$ and $V\ne\alpha$, and $U,V$ are not corners. Both points are in both views, and the orders are
+\[
+\Qa:\ J,\,U,\dots,V,\dots,\gamma,\qquad\qquad \Qc:\ J,\,V,\dots,U,\dots,\alpha .
+\]
+
+Consider the convex hull of $P\setminus J$. Around $\alpha$ the first remaining point in clockwise order is $U$, and around $\gamma$ the first in counterclockwise order is $V$. So the hull in clockwise order is $\alpha,U,\dots,V,\gamma$. In particular $V$ is a hull vertex of $P\setminus J$. As in the proof of Lemma~\ref{triangle}, \emph{$V$ is an inner upper point of $\Qa\setminus J$, and $U$ is an inner upper point of $\Qc\setminus J$.}
+
+\section{The points \texorpdfstring{$U$}{U} and \texorpdfstring{$V$}{V}}\label{uv}
+
+In this section we work in $Q=\Qa$ unless we say otherwise. Let $M$ be a standard transversal with first keeper $k=k_1$ and last keeper $\ell$. By Lemma~\ref{common}, $J\subset M$.
+
+\begin{lemma}\label{between}
+$k<V<\ell$.
+\end{lemma}
+\begin{proof}
+Suppose $V\le k$. Then $U<k$, so $U$ is a hit, and its private cup consists of $U$ and five keepers, none before $V$. It lies in $Q\setminus J$, starts before $V$ and ends after $V$. This is impossible, as $V$ is an inner upper point of $Q\setminus J$. Suppose $\ell\le V$. The last point $\gamma$ is a hit after $\ell$, and its private cup consists of $\gamma$ and five keepers, none after $V$. It lies in $Q\setminus J$, starts before $V$ and ends after $V$, which is again impossible.
+\end{proof}
+
+\begin{lemma}\label{empty}
+No six-cup in $\Qa\setminus J$ lies strictly to the left of $V$. No six-cup in $\Qc\setminus J$ lies strictly to the left of $U$.
+\end{lemma}
+\begin{proof}
+By symmetry we only prove the first statement. Let $a$ and $b$ be the smallest numbers of points that meet the six-cups in $Q\setminus J$ strictly to the left and strictly to the right of $V$. Let $r$ be the number of hits after $\ell$. Then $r\ge m$ by the remark before \eqref{eleven}, and $r\ge4$ because of the zero ends. In $M$, replace the $r$ hits after $\ell$ by $V$ and by $b$ points that meet the cups strictly to the right. The result still meets every six-cup. Those that meet $J$ are met by $J\subset M$. The others lie in $Q\setminus J$. If they contain $V$ or lie strictly to the right of it, this is clear. If they lie strictly to the left, they contain a hit before $V<\ell$, which was kept. So $22\le22-r+1+b$, and $b\ge r-1\ge3$.
+
+Suppose $a>0$. By Lemma~\ref{two}, $a,b\le8$, and so $m\le r\le b+1\le9$. The set $J$, the point $V$ and two transversals for the strict sides meet all six-cups, so
+\[
+a+b\ge22-m-1=21-m\ge12 .
+\]
+Both numbers are therefore at least $4$. By the second part of Lemma~\ref{two} neither is $7$ or more, so $a,b\le6$. Now $m\le r\le b+1\le7$ and $a+b\ge14$, a contradiction.
+\end{proof}
+
+Write $[U,V)$ for the set of points $y$ with $U\le y<V$ in $\Qa$. By Lemma~\ref{empty}, \emph{every six-cup that avoids $J$ and meets $[U,V)$ ends at $V$.} So we can replace all hits of $M$ in $[U,V)$ by $V$. As $M$ is a minimum transversal, there is at most one hit in $[U,V)$, and if there is one, $V\notin M$.
+
+\begin{lemma}\label{dichotomy}
+Either $U=k$, and all four zero starts of $\Qa$ lie in $J$, or $U$ is the zero start with label $30$, and the other three zero starts lie in $J$. The same holds for $V$ in $\Qc$.
+\end{lemma}
+\begin{proof}
+All zero starts lie before $k$, and $U\le k<V$. If $U$ is a keeper, then $U=k$ and the zero starts lie in $J$. Let $U$ be a hit, so that $U<k$. Replace $U$ by $V$ in $M$. The new transversal has $22$ points and does not contain $U$. By the exchange statement it does not contain $Z$, so $U\in Z$. As $U<k<\ell$, it is a zero start. The other zero starts are hits before $V$. They are not in $[U,V)$, so they are in $J$. Heights of low points increase, so $U$ has label $30$.
+\end{proof}
+
+\begin{lemma}\label{thirty}
+$U$ is the zero start with label $30$ in $\Qa$, and $V$ is the zero start with label $30$ in $\Qc$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{dichotomy} and symmetry it is enough to show $V\ne k_2$. Suppose $V=k_2$, and let $x$ be the last point of $J$. It is the immediate predecessor of $V$ in $\Qc$, so Lemma~\ref{fixed} gives $[x,V,z]_2$ positive for every $z>V$ in $\Qc$. Every $z>V$ in $\Qa$ except $\gamma$ is a point of $\Qc$ outside $J$, and so comes after $V$ there too. By \eqref{opposite}, $[x,V,z]_1$ is negative for all $z>V$ in $\Qa$ with $z\neq\gamma$. Let
+\[
+X=\bigl((\Qa\setminus J)\cup\{x\}\bigr)\setminus\{\gamma\}.
+\]
+Then $[i,V,j]_1$ is negative for all $i<V<j$ in $X$. Let $b'$ be the smallest number of points that meet all six-cups in $X$ strictly to the right of $V$. By Lemma~\ref{empty}, the set $J\cup\{V,\gamma\}$ and $b'$ points meet all six-cups of $\Qa$. So $b'\ge22-m-2\ge9$ by \eqref{eleven}. In particular $V$ is not the last point of $X$, and it is an inner upper point of $X$. As $b'>8$, Lemma~\ref{two} shows that no six-cup in $X$ lies strictly to the left of $V$. So every six-cup of $\Qa$ that meets $\{x\}\cup[U,V)$ and avoids $J\setminus\{x\}$ and $\gamma$ ends at $V$.
+
+Therefore we can replace all hits of $M$ in $\{x\}\cup[U,V)$ by $V$ and still have a transversal, since $J\setminus\{x\}$ and $\gamma$ stay in it. As $x$ is a hit, it is the only hit in this set. So $U$ is not a hit, and $U=k_1$. The new transversal does not contain $x$, although $x<k_1$. By the exchange statement $x\in Z$, and so $x$ is a zero start of $\Qa$. In particular $x$ is low in $\Qa$.
+
+Now $U=k_1$, so the same argument with the views exchanged shows that $x$ is low in $\Qc$. By Lemma~\ref{dichotomy}, $J$ contains four zero starts of $\Qa$, so there are points $i<j<x$ in $J$. Both $[i,j,x]_1$ and $[i,j,x]_2$ are negative, against \eqref{opposite}.
+\end{proof}
+
+\begin{lemma}\label{six}
+In each view $J$ contains a three-cap but no four-cap. Moreover $3\le m\le6$. A private cup of $U$ in $\Qa$ runs from $U$ to $V$. At least $15$ points are needed to meet all six-cups of $\Qa$ strictly to the right of $V$.
+\end{lemma}
+\begin{proof}
+In $\Qa$ the point $U$ is low and has height $3$. A cap with three edges that ends at $U$ has its first three points in $J$. A four-cap in $J$ would continue to $U$ and give height at least $4$. The same holds in $\Qc$ with $V$. By \eqref{opposite} a four-cup of $\Qa$ in $J$ would be a four-cap of $\Qc$. So $J$ has neither a four-cup nor a four-cap in $\Qa$, and $m\le\binom42=6$ by the theorem of Erd\H{o}s and Szekeres \cite{ES35}.
+
+The point $U$ is a hit before $k$, and its private cup starts at $U$ and avoids $J$. By Lemma~\ref{empty} it ends at $V$. Finally, $J$, $V$ and $b$ points meet all six-cups of $\Qa$ if $b$ points meet those strictly to the right of $V$. So $b\ge22-m-1\ge15$.
+\end{proof}
+
+\begin{lemma}\label{positive}
+$[i,j,V]_1$ is positive for all $i<j<V$ in $\Qa$.
+\end{lemma}
+\begin{proof}
+If $i,j\in J$, this follows from \eqref{opposite}, since $V$ is low in $\Qc$. Suppose that $[i,j,V]$ is negative in $\Qa$ for some other pair. Then $j\ge U$. As $V$ is an inner upper point of $\Qa\setminus J$, $[j,V,a]$ is negative for every $a>V$. If $V<a<b$ and $[V,a,b]$ is negative, then $i,j,V,a,b$ is a five-cap.
+
+Reflect $\Qa$. Now $V$ is the start of a six-cup, the one from $U$ to $V$ in Lemma~\ref{six}. If $b,a$ are points before $V$ in the reflected order with $b<a$ and $[b,a,V]$ negative, then $b,a,V,j,i$ is a five-cap with first two points $b,a$. So the hypotheses of Lemma~\ref{one} hold with $H=V$. At most $13$ points meet all six-cups strictly to the left of $V$ in the reflected order. These are the six-cups of $\Qa$ strictly to the right of $V$, for which at least $15$ points are needed.
+\end{proof}
+
+\section{Moving \texorpdfstring{$V$}{V}}\label{moving}
+
+Let $Q^*$ be the following system of signs. Its names are the points of $\Qa$. Its order is that of $\Qa$, except that $V$ is moved to the place immediately before $U$:
+\[
+Q^*:\ J,\,V,\,U,\dots,\gamma .
+\]
+The sign $[x,y,z]^*$ of $x<y<z$ in the new order is the orientation of $(x,y,z)$ in $P$. We do not claim that $Q^*$ comes from a set of points with these abscissae. Cups, caps, ranks and labels are defined for $Q^*$ by the signs. We write $[\cdot]$ for the signs in $\Qa$.
+
+A \emph{signed order} is a finite ordered set with a sign for each triple $x<y<z$ that satisfies the four-sign rule and the bans of Section~\ref{setup} and has no six-cap. The next proposition is proved in Section~\ref{transfer}.
+
+\begin{proposition}\label{signed}
+Suppose that the names of a finite ordered set are points of the plane, no three on a line and no seven in convex position, that the sign of $x<y<z$ is the orientation of $(x,y,z)$, and that the four-sign rule holds and there is no six-cap. Then this is a signed order. For every nonempty family $F$ of six-cups of a signed order, $\tau(F)\le N(F)+2$, with labels taken in the whole signed order.
+\end{proposition}
+
+\begin{lemma}\label{move}
+$Q^*$ is a signed order. In $Q^*$ the sign $[V,j,z]^*$ is positive whenever $j\in[U,V)$ and $z$ comes after $j$.
+\end{lemma}
+\begin{proof}
+We move $V$ to the left step by step, past one point $j\in[U,V)$ at a time. Consider the step from $j,V$ to $V,j$. Only the signs of triples that contain both $j$ and $V$ change. Before the step the following holds.
+\begin{itemize}
+\item $[i,j,V]$ is positive for every earlier $i$, by Lemma~\ref{positive}.
+\item $[j,V,z]$ is negative for every later $z$. If $z>V$ in $\Qa$, this holds because $V$ is an inner upper point of $\Qa\setminus J$. Otherwise $V$ has already passed $z$, and $j<z<V$ in $\Qa$. Then $[j,z,V]$ was positive by Lemma~\ref{positive}, so $(j,V,z)$ is clockwise.
+\end{itemize}
+After the step $[i,V,j]$ is negative and $[V,j,z]$ is positive. The later steps do not change the second sign, since they pass other points. This proves the last claim.
+
+The four-sign rule can only fail for four points that include $j$ and $V$. Write their signs in the order of the rule, and let $s,t$ be the two signs of triples without $j$ or without $V$. Depending on how many of the other two points come before $j$, the signs change as follows.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+other two points & before & after\\
+\midrule
+both earlier & $(s,t,+,+)$ & $(t,s,-,-)$\\
+one earlier, one later & $(+,s,t,-)$ & $(-,t,s,+)$\\
+both later & $(-,-,s,t)$ & $(+,+,t,s)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Before the step there is at most one change of sign. This excludes $(s,t)=(+,-)$ in the first row, $(-,+)$ in the second and $(+,-)$ in the third. So $(t,s)$ is not $(-,+)$, $(+,-)$ and $(-,+)$ respectively, and after the step there is again at most one change.
+
+It remains to exclude a six-cap $S$ in $Q^*$. If $S$ does not contain both $V$ and a point of $[U,V)$, then its points have the same order in $\Qa$, and $S$ is a six-cap there. Otherwise let $j$ be the next point of $S$ after $V$, so $j\in[U,V)$. If $S$ had a point $z$ after $j$, then $[V,j,z]^*$ would be positive. So $j$ is the last point of $S$, and four points of $J$ precede $V$ in $S$. For the last two of them, $d<d'$, the sign $[d,d',V]^*=[d,d',V]$ is positive by Lemma~\ref{positive}. So $S$ is not a cap. The bans hold by Proposition~\ref{signed}.
+\end{proof}
+
+A set of points without $V$ is a six-cup in $Q^*$ if and only if it is one in $\Qa$. Nothing about the points of $J$ and their predecessors has changed.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+\emph{The label $30$ is not a start label in $Q^*$.} The point $U$ is low in $Q^*$: for $d,d'\in J$ the sign $[d,d',U]^*$ is negative as in $\Qa$, and $[d,V,U]^*$ is negative since $[d,U,V]$ is positive. Its height is still $3$. The caps ending at $U$ that avoid $V$ are those of $\Qa$. A cap that ends with $V,U$ has at most two edges, as every $[d,d',V]^*$ is positive. A six-cup of $Q^*$ that starts at $U$ would not contain $V$. It would be a six-cup of $\Qa$ that meets $[U,V)$, avoids $J$ and does not end at $V$, against Lemma~\ref{empty}. So $U$ is not a start in $Q^*$. A start with label $30$ is a low point of height $3$, and $U$ is the only such point.
+
+\emph{$\tau(Q^*)=21$.} At most $19$ labels occur in $Q^*$, so $\tau(Q^*)\le21$ by Proposition~\ref{signed}. A transversal for $Q^*$ together with $V$ meets all six-cups of $\Qa$, so $\tau(Q^*)\ge22-1$.
+
+\emph{A special minimum transversal.} By Lemma~\ref{thirty}, $J$ contains the zero starts $s_0,s_1,s_2$ of $\Qa$ with labels $00,10,20$. They are low in $Q^*$ and have the same heights $0,1,2$ there. A start of $Q^*$ with one of the labels $00,10,20$ is a low point of height $0$, $1$ or $2$, and so it is one of $s_0,s_1,s_2$. Delete these three points from $Q^*$. The remaining six-cups have at most six start labels, because $00,10,20,30$ do not occur, and at most ten end labels. By Proposition~\ref{signed}, applied to this subfamily with the labels of $Q^*$, at most $16+2=18$ points meet them. Together with $s_0,s_1,s_2$ we get a transversal $M^*$ of $Q^*$ with at most $21$ points. It is a minimum transversal.
+
+\emph{Its first keeper.} The proof of Lemma~\ref{firstkeeper} uses only nonextension, the four-sign rule, and the private cups that exist because $M^*$ is minimal. These are available in a signed order. So the first keeper $k^*$ of $M^*$ is low in $Q^*$. It is not in $J$: by Lemma~\ref{six} there is no four-cap in $J$, so low points in $J$ have height at most $2$, and they are $s_0,s_1,s_2\in M^*$. It is not $V$, because $m\ge3$ and every $[d,d',V]^*$ is positive. So $k^*$ comes after $V$ in $Q^*$, and $V$ is a hit of $M^*$. Then $M^*$ meets all six-cups of $\Qa$: those that contain $V$, and the others because they are six-cups of $Q^*$. This contradicts $\tau(\Qa)=22$.
+\end{proof}
+
+\section{The family theorem in the changed order}\label{transfer}
+
+Here we prove Proposition~\ref{signed}. By the four-sign rule, if $[i,j,k]$ and $[j,k,l]$ have the same sign, then so do all triples of $i<j<k<l$. So in a chain all triples have the same sign, and every subset of a chain with at least three points is a chain. Joining chains and replacing endpoints works as for points in the plane.
+
+\subsection*{Opposite chains}
+Let the names be points as in the proposition, and let a cup and a cap have the same endpoints $l<r$. We show that their union is in convex position in the plane. For an inner point $t$ of the cap $[l,t,r]$ is negative, and for an inner point $a$ of the cup $[l,a,r]$ is positive. So no inner point is shared. Let $t$ be an inner point of the cap. For a point $a<t$ of the cup, $[a,t,r]$ is negative. This is clear for $a=l$. For $a\neq l$ the four signs of $l<a<t<r$ have a positive second and a negative third entry. Similarly $[l,t,b]$ is negative for every point $b>t$ of the cup. For any two points $a<b$ of the cup, the triple $(a,b,t)$ is counterclockwise:
+\begin{itemize}
+\item If $a<t<b$, then $[a,t,b]$ is negative. For $b=r$ this was just shown. Otherwise, in the four signs of $a<t<b<r$ the second, $[a,t,r]$, is negative and the third, $[a,b,r]$, is positive.
+\item If $t<a$, then $[t,a,b]$ is positive. In the four signs of $l<t<a<b$ the second, $[l,t,b]$, is negative and the third, $[l,a,b]$, is positive.
+\item If $b<t$, then $[a,b,t]$ is positive. In the four signs of $a<b<t<r$ the second, $[a,b,r]$, is positive and the third, $[a,t,r]$, is negative.
+\end{itemize}
+So the line through two consecutive points of the cup has all other points of the union on one side. With all signs reversed the same holds for the cap. The edges of the two chains form a closed polygon, and each of them supports the union. Hence the union is in convex position. If the two chains had nine points in total, counting the endpoints twice, the union would contain seven points in convex position. A seven-cup would also be a set of seven points in convex position, since all its triples taken in order are counterclockwise. So the bans hold, and we have a signed order.
+
+\subsection*{Compatible slopes}
+Let a signed order be given. We assign different integers $\mu(i,j)$ to the pairs $i<j$ such that for $i<j<k$
+\begin{equation}\label{slopes}
+\begin{aligned}
+\mu(i,j)<\mu(i,k)<\mu(j,k)&\quad\text{if $[i,j,k]$ is positive,}\\
+\mu(i,j)>\mu(i,k)>\mu(j,k)&\quad\text{if $[i,j,k]$ is negative.}
+\end{aligned}
+\end{equation}
+Any one comparison of two of these numbers then determines the sign. We construct a list of all pairs and let $\mu$ be the position in it. Let $y$ be the last point, and suppose we have a list for the other points. Put first the pairs $ij$ with $[i,j,y]$ positive, then those with $[i,j,y]$ negative, and keep the old order inside both classes. Let $i<j<k<y$. If $[i,j,k]$ is positive, the old order is $ij,ik,jk$. By the four-sign rule the signs $[i,j,y],[i,k,y],[j,k,y]$ then consist of plus signs followed by minus signs, so the order of these three pairs does not change. If $[i,j,k]$ is negative, the old order is $jk,ik,ij$, the signs are minus signs followed by plus signs, and again nothing changes.
+
+Between the two classes insert the pairs $iy$, with $iy$ before $jy$ for $i<j$ exactly if $[i,j,y]$ is positive. This is a linear order. Otherwise there would be a directed triangle on some $i<j<k$, and the signs $[i,j,y],[i,k,y],[j,k,y]$ would be $+,-,+$ or $-,+,-$. All conditions \eqref{slopes} with $k=y$ hold as well.
+
+\subsection*{Upper points of live sets}
+Let $X$ be a set of names with first point $x$ and last point $p\ne x$. \emph{Either $[x,i,p]$ is positive for all $i\in X$ with $x<i<p$, or $X$ has an inner upper point.} To see this, choose $H\in X\setminus\{x\}$ with the largest $\mu(x,H)$. If $H=p$, then $\mu(x,i)<\mu(x,p)$ gives $[x,i,p]$ positive for all other $i$. Let $H\ne p$. For $j>H$ in $X$ we have $\mu(x,j)<\mu(x,H)$, so $[x,H,j]$ is negative. For $x<i<H$ in $X$, $[x,i,H]$ is positive. In the four signs of $x<i<H<j$ the first is positive and the third is negative, so the last, $[i,H,j]$, is negative.
+
+\subsection*{The steps of \texorpdfstring{\cite{G}}{[G+]} that use the order}
+We go through the proof of \cite[Theorem~1]{G} and list where the plane is used. All section and lemma numbers in this list are those of \cite{G}.
+\begin{itemize}
+\item \emph{Section 2} derives the chord property, nonextension, the inequalities for the ranks, and Lemmas~4 and~5. It uses the four signs, the bans, the absence of six-caps, and the joining and shortening of chains. Convex heptagons enter only through the bans. All of this holds in a signed order.
+\item \emph{Reflection} reverses the order and keeps all signs. The sequence of signs in the four-sign rule is reversed, so the reflection of a signed order is a signed order.
+\item \emph{Section 3, the choice of a move.} Let $x$ and $p$ be the first and last live point. That all live points lie on or below the segment $xp$ is used only as ``$[x,i,p]$ is positive for all live $i$ between them''. The vertex $H$ of the upper hull is used only as an inner upper point of the live set. We have just shown that one of the two cases occurs.
+\item \emph{Section 3, the moves.} The proof of Lemma~6 and the charges of the moves use signs, ranks, nonextension and labels.
+\item \emph{Section 4, the network.} The arcs at a copy of a point $v$ are defined by the slopes of the segments at $v$. We use $\mu$ instead. The values are different for different pairs. For $i<v<j$, by \eqref{slopes}, $[i,v,j]$ is positive if and only if $\mu(i,v)<\mu(v,j)$. So every six-cup gives a path from source to sink, every path is a six-cup, and a minimum cut again gives a transversal. If two paths with turns $i,v,j$ and $s,v,t$ use disjoint slope intervals at $v$, say with $\mu(v,j)\le\mu(s,v)$, then $[s,v,j]$ is negative.
+\item \emph{Section 4, the paths.} The properties (1) to (4) are deduced from signs. In the sorting of the last two points $p$ and $e$ of the paths, slopes to $H$ are compared. Here $p<p'<e'<e$, with $[e',e,H]$ and $[p,p',H]$ positive and $[p,e,H]$ negative. By \eqref{slopes} these signs give $\mu(e',H)<\mu(e,H)<\mu(p,H)<\mu(p',H)$, and this in turn gives the two negative signs $[p,e',H]$ and $[p',e,H]$ that are needed. The sorting of high starts and the statements on shared inner points use signs and ranks only.
+\item \emph{Section 5} counts labels in graphs and does not use the order, apart from the formulas.
+\item \emph{Section 6, the formulas.} Their variables describe the order and equality of names, signs of triples, thresholds for $I,D,O,W$, the digits of labels, and the existence of chains with four, five or six points. No variable or clause mentions a coordinate, a slope or an intersection of lines. The reasons for the clauses, given in the file \texttt{assignment.md} that belongs to \cite{G}, and the proof of Lemma~10 use only the facts in this list. So every clause is true for the configurations of a signed order that it describes, and the same $153$ certificates apply.
+\end{itemize}
+This proves \eqref{family} for signed orders and completes the proof of Proposition~\ref{signed}.\qed
+
+\section{The two matching lemmas and their formulas}\label{computation}
+
+\subsection*{Final pairs}
+We treat the left side of $H$ in Lemmas~\ref{two} and~\ref{one} together. In Lemma~\ref{one} put $X=Q$. In both lemmas the following is true.
+
+\smallskip\noindent\textup{(N)} \emph{If $i<j<H$ are in $X$ and $[i,j,H]$ is negative, then $i,j$ are the first two points of a five-cap in $Q$.}
+
+\smallskip\noindent In Lemma~\ref{one} this is a hypothesis. In Lemma~\ref{two} let $s,q$ be the first two points of a six-cup in $X$ strictly to the right of $H$. Then $[j,H,s]$ is negative because $H$ is an inner upper point, and $[H,s,q]$ is negative by nonextension. So $i,j,H,s,q$ is a five-cap.
+
+Let $\Pp$ be the set of last but one points and $\Ee$ the set of last points of the six-cups in $X$ strictly to the left of $H$. A \emph{final pair} $p,e$ consists of the last two points of such a cup.
+
+\begin{lemma}\label{final}
+\begin{enumerate}
+\item If a five-cap in $Q$ starts with $i,j$, then $[h,i,j]$ is positive for all $h<i$ in $Q$. The last point of a six-cup does not start a five-cap.
+\item Every $p\in\Pp$ starts a five-cap and is the last point of a five-cup in $X$. The sets $\Pp$ and $\Ee$ are disjoint.
+\item Let $x<y<H$ be in $X$. If $x\in\Ee$, or if $x,y\in\Pp$, then $[x,y,H]$ is positive.
+\item Let $p\in\Pp$, $e\in\Ee$ and $p<e$. Then $p,e$ is a final pair if and only if $[p,e,H]$ is negative.
+\item If there are $n$ pairwise disjoint final pairs, then there are points $p_1<\dots<p_n$ in $\Pp$ and $e_1<\dots<e_n$ in $\Ee$ such that $p_i,e_i$ is a final pair for every $i$. If $j\le i$ and $p_i<e_j$, then $p_i,e_j$ is also a final pair.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) If $[h,i,j]$ were negative, there would be a six-cap. Let $w,i$ be the last two points of a six-cup, and suppose that a five-cap starts with $i,j$. If $[w,i,j]$ is positive there is a seven-cup, and if it is negative there is a six-cap.
+
+(2) Let $p,e$ be a final pair. By nonextension $[p,e,H]$ is negative, and by (N) $p$ starts a five-cap. Without $e$ the six-cup is a five-cup that ends at $p$. By (1) no point of $\Ee$ starts a five-cap.
+
+(3) If $[x,y,H]$ is negative, then $x$ starts a five-cap $x,y,\dots$ by (N). So $x\notin\Ee$ by (1). Suppose $x,y\in\Pp$. By (1), $[h,x,y]$ is positive for all $h<x$, so a five-cup that ends at $x$ continues to $y$. Then $y$ is the last point of a six-cup, but it starts a five-cap by (2). This contradicts (1).
+
+(4) One direction is nonextension. If $[p,e,H]$ is negative, then a five-cap starts with $p,e$ by (N). By (1) a five-cup in $X$ that ends at $p$ continues to $e$.
+
+(5) Let $d(x)$ be the slope of the segment $xH$. For $x<y<H$ the sign $[x,y,H]$ is positive if and only if $d(x)<d(y)$. By (3), $d$ increases from left to right on $\Pp$ and on $\Ee$. Suppose that two of the pairs, $p,e$ and $p',e'$, satisfy $p<p'$ and $e'<e$. Then $p<p'<e'<e$ and
+\[
+d(e')<d(e)<d(p)<d(p') .
+\]
+So $[p,e',H]$ and $[p',e,H]$ are negative, and by (4) $p,e'$ and $p',e$ are final pairs. Replace the two pairs by these. The number of inversions drops, and after finitely many steps there are none. If $j\le i$ and $p_i<e_j$, then $d(p_i)\ge d(p_j)>d(e_j)$, and (4) applies.
+\end{proof}
+
+Consider the bipartite graph with classes $\Pp$ and $\Ee$ whose edges are the final pairs. A set of points that meets all edges meets all six-cups in $X$ strictly to the left of $H$. By K\H{o}nig's theorem, if $n$ points are needed to meet these cups, there are $n$ pairwise disjoint final pairs. By reflection, the right side in Lemma~\ref{two} gives disjoint \emph{initial pairs} $s_i,g_i$, the first two points of six-cups, sorted in both coordinates. So Lemma~\ref{two} follows if there are no $9$ disjoint final pairs on the left together with one initial pair on the right, and no $7$ together with $3$. The other cases are reflections. Lemma~\ref{one} follows if there are no $14$ disjoint final pairs. If there are more pairs than needed, we choose the needed number and then sort them.
+
+\subsection*{What the formulas say}
+The names in each formula are different points.
+\begin{itemize}
+\item Formulas $(9,1)$ and $(7,3)$, with $(n,l)$ for these numbers: four points that form a five-cup with $p_1$ as last point; the points $p_1,\dots,p_n$ and $e_1,\dots,e_n$; the point $H$; the points $s_1,\dots,s_l$ and $g_1,\dots,g_l$; and four points that form a five-cup with $g_l$ as first point. These are $4+2n+1+2l+4=29$ names.
+\item Formula $14$: the same left side with $n=14$ and the point $H$. These are $4+28+1=33$ names.
+\end{itemize}
+The first four points come before all $p_i$ and $e_j$, and $p_i<e_j$ for $i\le j$. The order of $p_i$ and $e_j$ for $i>j$ is left open. The right side is treated by reflection.
+
+The variables describe this order, the signs of the triples, whether $I,D,O,W$ (taken in all of $Q$) are at least a given number on a pair of names, and whether there is a four-cup, four-cap, five-cup or six-cup among the names with given endpoints, in some cases with a given last edge. The clauses express the following facts.
+
+\smallskip\noindent\emph{General facts.} The order is transitive, and the four-sign rule and the bans hold. A chain grows along consecutive triples of the same sign. A six-cup satisfies the chord property for all names between its endpoints. We have $I+O\le6$ and $D+W\le5$. If $i<j<k$ and $[i,j,k]$ is positive, then
+\begin{gather*}
+I(j,k)>I(i,j),\quad O(i,j)>O(j,k),\quad I(i,k)\ge I(i,j),\quad O(i,k)\ge O(j,k),\\
+D(i,k)\le D(i,j),\quad W(i,k)\le W(j,k).
+\end{gather*}
+The last four follow from the four signs. If a cup ends with $h,i,j$, then all triples of $h<i<j<k$ are positive and $k$ can replace $j$. If a cap ends with $h,i,k$, then $[h,i,k]$ is negative and $[i,j,k]$ positive, so $[h,i,j]$ is negative and $j$ can replace $k$. The statements for $O$ and $W$ are the reflections. If $[i,j,k]$ is negative, the same holds with $I,O$ and $D,W$ exchanged.
+
+\smallskip\noindent\emph{Facts at $H$.} The signs $[p_i,e_j,H]$ for $j\le i$ and $p_i<e_j$ are negative. The signs $[x,y,H]$ in Lemma~\ref{final}(3) are positive. In Lemma~\ref{two} all $[i,H,j]$ with $i<H<j$ are negative.
+
+\smallskip\noindent\emph{Facts on ranks.} Let $i<j$ be names. Unless we say otherwise, $j$ can be any later name.
+\begin{enumerate}
+\item If $j\in\Pp$, then $I(i,j)\le4$ and $O(i,j)\ge2$. Indeed $j$ starts a five-cap, so it is not the end of a six-cup. If the five-cap starts with $j,e$, then $[i,j,e]$ is positive.
+\item If $i\in\Ee$, then $D(i,j)\ge2$ by nonextension, and $W(i,j)\le3$ because $i$ does not start a five-cap. If also $j<H$, then $I(i,j)\le4$. Otherwise $[i,j,H]$ is negative by nonextension, against Lemma~\ref{final}(3).
+\item If $i,j\in\Pp$, then $W(i,j)\le3$. Otherwise a five-cup that ends at $i$ continues to $j$ by Lemma~\ref{final}(1), and $j$ would be the end of a six-cup and the start of a five-cap.
+\item If $i\in\Pp$, then $D(i,j)\ge2$ or $I(i,j)\ge5$. Take a five-cup that ends with $w,i$, and look at $[w,i,j]$.
+\item If $I(i,j)\ge4$, then $W(i,j)\ge3$ and hence $D(i,j)\le2$. This is used for $j\le H$ in Lemma~\ref{two} and only for $j<H$ in Lemma~\ref{one}. It is Lemma~5 of \cite{G}: if $i,j$ are the last two points of a five-cup and a six-cup starts strictly after $j$, then $W(i,j)\ge3$. In Lemma~\ref{two} the six-cup is one strictly to the right of $H$. In Lemma~\ref{one} it is the one that starts at $H$.
+\item Let $j<H$. If $[i,j,H]$ is negative, then $W(i,j)\ge4$ by (N). If it is positive, then $I(i,j)\le4$ by nonextension.
+\item Let $j<H$ and $i\in\Pp\cup\Ee$. If $[i,j,H]$ is negative, then $i\in\Pp$ by Lemma~\ref{final}(3), and $I(i,j)\ge5$ by (N) and Lemma~\ref{final}(1). If it is positive, then $D(i,j)\ge2$, by facts (2), (4) and (6).
+\end{enumerate}
+In the formulas $(9,1)$ and $(7,3)$ the reflected facts are used on the right side.
+
+Every clause is therefore true for every configuration of the kind that the formula describes. All three formulas are unsatisfiable (Table~\ref{sizes}), so there is no such configuration, and Lemmas~\ref{two} and~\ref{one} follow.\qed
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+formula & what does not exist & names & clauses & steps\\
+\midrule
+$(9,1)$ & $9$ final pairs left and $1$ initial pair right of $H$ & $29$ & $631{,}923$ & $93{,}366$\\
+$(7,3)$ & $7$ final pairs left and $3$ initial pairs right of $H$ & $29$ & $567{,}571$ & $49{,}841$\\
+$14$ & $14$ final pairs, $H$ as in Lemma~\ref{one} & $33$ & $1{,}333{,}356$ & $553{,}046$\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{The three formulas. The last column is the number of derived clauses in the certificate that the solver wrote in our run.}\label{sizes}
+\end{table}
+
+\subsection*{How the formulas were checked}
+Two short programs, \texttt{two.cpp} and \texttt{weak.cpp}, write the formulas. The solver CaDiCaL~3.1.1 \cite{Cad} found each of them unsatisfiable and wrote a certificate in the LRAT format, which was replayed by a separate program.
+We rebuilt all three from the programs, solved them again and replayed the full certificates. The neighbouring formulas $(8,1)$, $(6,3)$ and $12$ are satisfiable.
+
+The weak point of such a proof is the claim that every clause is true, and here also the claim that the proof of \cite{G} survives the change of order. This was tested in two ways.
+\begin{enumerate}
+\item \emph{Independent encodings.} Agents of three other authors wrote programs of their own for the three cases from the description of the matching argument. One of these agents had read \texttt{two.cpp} and \texttt{weak.cpp} before, the other two did not use them. All three cases are impossible in each encoding, with replayed certificates. These programs are not in the repository.
+\item \emph{Reading.} AI systems run by three of the authors went through the argument step by step. For the change of order, AI systems run by three of the authors went through \cite{G} once more with the single question where it uses the plane. They found no error. Their requests for missing reasons have been worked into this text.
+\end{enumerate}
+These checks were made by AI systems, and all of them share the solver and the replay program. Nothing in this paper has been formalized. The two programs and a script that repeats the check are at \url{https://github.com/macklpgr/convex-heptagon-67}.
+
+\section*{Contributions and use of AI}
+The mathematics and the text were produced by AI systems run by the authors. AI systems found the proof and checked it. No person has checked it, and the paper has not been peer reviewed.
+\begin{itemize}
+\item \emph{Mack Grenfell} (GPT-6 Codex): the argument with three projections, the two matching lemmas, the change of order and the programs. Claude Opus~5.6 wrote this paper and ran the final checks.
+\item \emph{Wilhelm Klopp} (Claude Opus~5.6): a reading of the change of order against the proof of \cite{G}, and a second run of the three formulas.
+\item \emph{Dave Askey} (GPT-6 Codex): an independent encoding of the three cases.
+\item \emph{Josh McStay} (Claude Opus~5 and~5.6): a complete reading of the argument, which led to several of the reasons given here, and an independent encoding of the three cases.
+\item \emph{Johann Klopp} (Claude Opus~5.6): a complete reading of the argument, an independent encoding of the three cases, and the observation that Theorem~\ref{main} needs no assumption on the size of $P$.
+\item \emph{James Robert Brisbourne}, \emph{Lorenz K\"obis} and \emph{Lukas Koebis}: the joint work of 24 and 25 December 2026 from which \cite{G} and this paper came. Their parts are described in \cite{G}.
+\end{itemize}
+The authors are grateful to Ali Uyar and Carlos Rey Gonz\'alez, whose public work this paper depends on.
+
+\begin{thebibliography}{9}
+\bibitem{Cad} A. Biere, T. Faller, K. Fazekas, M. Fleury, N. Froleyks and F. Pollitt, \emph{CaDiCaL 2.0}, Computer Aided Verification (CAV 2024), Lecture Notes in Computer Science 14681, Springer, 2024, 133--152.
+\bibitem{ES35} P. Erd\H{o}s and G. Szekeres, \emph{A combinatorial problem in geometry}, Compositio Math. \textbf{2} (1935), 463--470.
+\bibitem{ES60} P. Erd\H{o}s and G. Szekeres, \emph{On some extremum problems in elementary geometry}, Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{3--4} (1961), 53--62.
+\bibitem[G+]{G} M. Grenfell, W. Klopp, D. Askey, J. McStay, J. Klopp, J. R. Brisbourne, L. K\"obis and L. Koebis, \emph{Twenty-two points meet every six-cup, and an upper bound for the convex heptagon problem}, hexagon:2612.07752, 25 December 2026, \url{https://hexagonmath.org/2612.07752}.
+\bibitem{RG} C. Rey Gonz\'alez, \emph{Sixty-Nine Points Force a Convex Heptagon}, preprint, 24 December 2026, \href{https://doi.org/10.5281/zenodo.25603488}{doi:10.5281/zenodo.25603488}.
+\end{thebibliography}
+\end{document}
